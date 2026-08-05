@@ -3,7 +3,7 @@ name = "fusion-mcp"
 version = "0.1.0"
 description = "Fusion-first MCP server for DaVinci Resolve Studio (Windows + macOS)"
 requires-python = ">=3.10,<3.15"
-dependencies = ["mcp>=1.2.0"]
+dependencies = ["mcp>=1.2.0,<2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0"]

@@ -164,7 +164,7 @@ def comp_graph(
 
 
 @mcp.tool()
-def render_preview(frame: int | None = None) -> Image | str:
+def render_preview(frame: int | None = None):
     """Render ONE frame of the active comp and return it as an image, so you
     can SEE the current state of the graph. Default frame = comp current time.
     Read-only for the project; writes only a temp PNG."""
