@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>fusion-mcp | לחבר את Claude ל-DaVinci Resolve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#ffffff;
+  --ink:#5d5544;
+  --accent:#ffb52e;
+  --accent-deep:#e59a00;
+  --blue-soft:#cbd9ff;
+  --amber-soft:#ffde98;
+  --line:#b4ad95;
+  --paper-warm:#fdfaf3;
+  --ok:#4d7c4d;
+  --text-xs:clamp(.72rem,.68rem + .2vw,.8rem);
+  --text-sm:clamp(.88rem,.84rem + .2vw,.95rem);
+  --text-base:clamp(1.02rem,.98rem + .25vw,1.12rem);
+  --text-lg:clamp(1.2rem,1.1rem + .5vw,1.35rem);
+  --text-xl:clamp(1.5rem,1.3rem + 1vw,1.9rem);
+  --text-2xl:clamp(2rem,1.6rem + 2vw,2.9rem);
+  --s2:.5rem;--s3:.75rem;--s4:1rem;--s6:1.5rem;--s8:2rem;--s12:3rem;--s16:4rem;
+  --r-sm:6px;--r-md:12px;--r-lg:20px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Heebo',sans-serif;color:var(--ink);background:var(--paper);
+  font-size:var(--text-base);line-height:1.8;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:880px;margin-inline:auto;padding-inline:var(--s6)}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;font-family:ui-monospace,Consolas,monospace}
+a{color:var(--accent-deep);text-decoration:none;border-bottom:1px solid var(--amber-soft)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent-deep);outline-offset:3px;border-radius:var(--r-sm)}
+
+/* hero */
+header{background:linear-gradient(180deg,var(--paper-warm),var(--paper));border-bottom:1px solid var(--line);padding-block:var(--s16) var(--s12)}
+.kicker{display:inline-block;background:var(--amber-soft);border-radius:999px;padding:.2em 1em;font-size:var(--text-xs);font-weight:600;letter-spacing:.04em;margin-bottom:var(--s4)}
+h1{font-size:var(--text-2xl);font-weight:800;line-height:1.25;letter-spacing:-.02em}
+h1 .en{color:var(--accent-deep)}
+.sub{font-size:var(--text-lg);font-weight:300;margin-top:var(--s3);max-width:34em}
+.hero-flow{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s8);flex-wrap:wrap;font-weight:600;font-size:var(--text-sm)}
+.hero-flow .node{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-md);padding:.5em 1.1em}
+.hero-flow .node.hot{border-color:var(--accent);background:var(--amber-soft)}
+.hero-flow .arrow{color:var(--accent-deep);font-size:1.2em;transform:scaleX(-1)}
+
+/* sections */
+section{padding-block:var(--s12)}
+h2{font-size:var(--text-xl);font-weight:700;letter-spacing:-.01em;margin-bottom:var(--s6)}
+h2 .num{color:var(--accent-deep);font-weight:800}
+h3{font-size:var(--text-lg);font-weight:600;margin-bottom:var(--s3)}
+p+p{margin-top:var(--s3)}
+.lead{max-width:36em}
+
+/* tools table */
+.tools{width:100%;border-collapse:collapse;margin-top:var(--s6);font-size:var(--text-sm)}
+.tools th{text-align:start;font-weight:700;border-bottom:2px solid var(--ink);padding:var(--s2) var(--s3);white-space:nowrap}
+.tools td{border-bottom:1px solid var(--line);padding:var(--s3);vertical-align:top}
+.tools tr:last-child td{border-bottom:none}
+.tools .tname{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate;font-weight:600;font-size:.9em;background:var(--paper-warm);border:1px solid var(--line);border-radius:var(--r-sm);padding:.15em .5em;white-space:nowrap}
+.say{font-weight:600}
+.say::before{content:"\201C"}.say::after{content:"\201D"}
+
+/* pairing table */
+.pairing{border:1.5px solid var(--line);border-radius:var(--r-lg);overflow:hidden;margin-top:var(--s6);max-width:560px}
+.pairing .row{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+.pairing .row>div{padding:var(--s3) var(--s6)}
+.pairing .head{background:var(--ink);color:var(--paper-warm);font-weight:700;font-size:var(--text-sm)}
+.pairing .row:not(.head):nth-child(even){background:var(--paper-warm)}
+.pairing .py{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:end;font-weight:700}
+.pairing .hot{color:var(--accent-deep)}
+
+/* install steps */
+.install{background:var(--blue-soft);border-radius:var(--r-lg);padding:var(--s8);margin-top:var(--s6)}
+.install h2{margin-bottom:var(--s2)}
+.steps{counter-reset:st;list-style:none;margin-top:var(--s6);display:grid;gap:var(--s4)}
+.steps li{counter-increment:st;background:var(--paper);border-radius:var(--r-md);padding:var(--s4) var(--s6);display:flex;gap:var(--s4);align-items:flex-start;box-shadow:0 1px 0 rgba(93,85,68,.12)}
+.steps li::before{content:counter(st);flex:0 0 auto;width:2em;height:2em;border-radius:50%;background:var(--accent);color:var(--paper);font-weight:800;display:grid;place-items:center;margin-top:.15em}
+.steps b{font-weight:700}
+kbd{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate;background:var(--paper-warm);border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--r-sm);padding:.1em .5em;font-size:.85em;white-space:nowrap}
+code.cmd{display:block;direction:ltr;unicode-bidi:isolate;text-align:start;font-family:ui-monospace,Consolas,monospace;background:var(--ink);color:var(--amber-soft);border-radius:var(--r-sm);padding:var(--s2) var(--s3);margin-top:var(--s2);font-size:.85em;user-select:all}
+.check{background:var(--paper);border:2px dashed var(--accent);border-radius:var(--r-md);padding:var(--s4) var(--s6);margin-top:var(--s6);font-weight:600}
+.check .ok{color:var(--ok)}
+
+/* two ways */
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--s6);margin-top:var(--s6)}
+.way{border:1.5px solid var(--line);border-radius:var(--r-lg);padding:var(--s6);background:var(--paper-warm)}
+.way h3{display:flex;gap:var(--s2);align-items:center}
+.way .tag{font-size:var(--text-xs);background:var(--amber-soft);border-radius:999px;padding:.1em .8em;font-weight:700}
+
+/* prompts */
+.prompts{display:grid;gap:var(--s3);margin-top:var(--s6);max-width:560px}
+.prompt{background:var(--paper-warm);border-inline-start:3px solid var(--accent);border-radius:var(--r-sm);padding:var(--s3) var(--s4);font-weight:500}
+
+/* troubleshooting */
+.trouble{display:grid;gap:var(--s4);margin-top:var(--s6)}
+.tcard{border:1.5px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.tcard summary{cursor:pointer;padding:var(--s3) var(--s6);font-weight:700;background:var(--paper-warm);list-style:none;display:flex;justify-content:space-between;align-items:center}
+.tcard summary::after{content:"+";font-size:1.3em;color:var(--accent-deep);font-weight:800}
+.tcard[open] summary::after{content:"\2212"}
+.tcard .body{padding:var(--s4) var(--s6);border-top:1px solid var(--line)}
+.tcard .fix{font-weight:700;color:var(--accent-deep)}
+
+footer{border-top:1px solid var(--line);padding-block:var(--s8);margin-top:var(--s12);font-size:var(--text-sm);display:flex;justify-content:space-between;gap:var(--s4);flex-wrap:wrap}
+
+/* motion */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+}
+@media (max-width:560px){
+  .steps li{flex-direction:column}
+  .pairing .row>div{padding:var(--s3)}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="kicker">שיעור | m.eylon studio</span>
+    <h1><span class="en ltr">fusion-mcp</span> : לחבר את Claude ל-DaVinci Resolve</h1>
+    <p class="sub">אחרי ההתקנה הזו, Claude לא רק ידבר איתך על עריכה. הוא יראה את הפרויקט שלך, יבנה קומפוזיציות, וירנדר תצוגות בעצמו.</p>
+    <div class="hero-flow" aria-label="זרימת העבודה">
+      <span class="node hot">אתה כותב בעברית</span>
+      <span class="arrow" aria-hidden="true">&#10132;</span>
+      <span class="node">Claude</span>
+      <span class="arrow" aria-hidden="true">&#10132;</span>
+      <span class="node ltr">fusion-mcp</span>
+      <span class="arrow" aria-hidden="true">&#10132;</span>
+      <span class="node">DaVinci Resolve</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="reveal">
+  <div class="wrap">
+    <h2><span class="num">01</span> מה זה בכלל MCP?</h2>
+    <p class="lead"><b dir="ltr">MCP (Model Context Protocol)</b> הוא תקע אחיד שמחבר בין Claude לתוכנות אחרות. חשבו על שלט של טלוויזיה: לכל כפתור יש פעולה אחת ברורה. שרת MCP נותן ל-Claude "שלט" כזה לתוכנה מסוימת, וכל כפתור בו נקרא כלי.</p>
+    <p class="lead"><b><span class="ltr">fusion-mcp</span></b> הוא השלט שבנינו ל-DaVinci Resolve: שישה כלים שנותנים ל-Claude עיניים וידיים בתוך התוכנה, עם הודעות בעברית.</p>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <h2><span class="num">02</span> מה יש בפנים: ששת הכלים</h2>
+    <table class="tools">
+      <thead><tr><th>הכלי</th><th>מה אומרים ל-Claude</th><th>מה קורה ב-Resolve</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tname">fusion_status</span></td><td><span class="say">מה המצב ב-Resolve?</span></td><td>Claude מדווח: גרסה, פרויקט פתוח, קומפוזיציה פעילה</td></tr>
+        <tr><td><span class="tname">comp_graph</span></td><td><span class="say">בנה כותרת זהב זוהרת על רקע כהה</span></td><td>Claude מרכיב נודים אמיתיים בקומפ של פיוזן</td></tr>
+        <tr><td><span class="tname">render_preview</span></td><td><span class="say">תראה לי איך זה נראה</span></td><td>רנדר של פריים אחד, ו-Claude מסתכל על התוצאה ומתקן את עצמו</td></tr>
+        <tr><td><span class="tname">save_macro</span></td><td><span class="say">שמור את זה כתבנית לשימוש חוזר</span></td><td>הקומפוזיציה נשמרת כמאקרו שמופיע בתוך פיוזן</td></tr>
+        <tr><td><span class="tname">comp_io</span></td><td><span class="say">שמור את הקומפ לקובץ / טען קומפ</span></td><td>גיבוי ושחזור של קומפוזיציות שלמות</td></tr>
+        <tr><td><span class="tname">set_language</span></td><td><span class="say">דבר אליי בעברית</span></td><td>כל הודעות השרת עוברות לעברית (או חזרה לאנגלית)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <h2><span class="num">03</span> מה צריך לפני שמתחילים</h2>
+    <p class="lead">שני דברים בלבד: <b>DaVinci Resolve Studio</b> (הגרסה בתשלום; החינמית לא פותחת את הדלת לסקריפטים חיצוניים) ו-<b>Claude Desktop</b> מותקן. את Python המתקין מסדר לבד, רק חשוב לדעת איזו גרסה מתאימה למקרה שתתקינו ידנית:</p>
+    <div class="pairing" role="table" aria-label="התאמת גרסאות">
+      <div class="row head" role="row"><div>גרסת Resolve</div><div class="py">Python</div></div>
+      <div class="row" role="row"><div><b>Resolve 21</b> (הנוכחית)</div><div class="py hot">3.14</div></div>
+      <div class="row" role="row"><div>Resolve 18 עד 19</div><div class="py">3.10 עד 3.12</div></div>
+    </div>
+    <p style="margin-top:var(--s4);font-size:var(--text-sm)">למה זה קריטי? ההסבר המלא מחכה בסוף הדף, בתקלה מספר 3. הגרסה הלא נכונה לא תציג שגיאה, היא פשוט תקרוס בשקט.</p>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <div class="install">
+      <h2><span class="num">04</span> התקנה בחמישה צעדים</h2>
+      <p>הכול בקליקים. מי שרוצה, יש גם את הפקודות המדויקות.</p>
+      <ol class="steps">
+        <li><div><b>הורידו את החבילה מ-GitHub.</b> שתי דרכים, בחרו את הנוחה לכם:<br>
+        <b>א. בלי כלים בכלל (מומלץ):</b> היכנסו לעמוד הפרויקט, לחצו על הכפתור הירוק <span class="ltr">Code</span> ואז <span class="ltr">Download ZIP</span>, וחלצו למקום קבוע, למשל <kbd>C:\Users\שם\fusion-mcp</kbd>. לא בתוך Downloads ולא על שולחן העבודה.<br>
+        <b>ב. עם git</b> (למי שמכיר), פקודה אחת:<br>
+        <code class="cmd">git clone https://github.com/meylon7/fusion-mcp-students.git</code></div></li>
+        <li><div><b>דאבל קליק על <kbd>install.bat</kbd></b> שבתוך התיקייה. הוא עושה הכול לבד: מתקין Python אם חסר, בונה סביבה, מתקין את השרת, ומחבר אותו ל-Claude Desktop. כשמופיע <span class="ltr">Done!</span> אפשר לסגור. אין צורך לגעת בשום קובץ אחר.</div></li>
+        <li><div><b>ב-Resolve:</b> תפריט <kbd>DaVinci Resolve &gt; Preferences &gt; System &gt; General</kbd> ובשדה <span class="ltr">External scripting using</span> בחרו <b>Local</b>. אישור והפעלה מחדש של Resolve.</div></li>
+        <li><div><b>הפעילו מחדש את Claude Desktop</b> (יציאה מלאה מהמגש ליד השעון, לא רק סגירת חלון) ופתחו <b>שיחה חדשה</b>. שרת חדש מופיע רק בשיחות חדשות.</div></li>
+      </ol>
+      <p style="margin-top:var(--s4);font-size:var(--text-sm)">שימו לב: החבילה הזו היא שרת ה-MCP בלבד. את פאנלי העברית בתוך Resolve אנחנו בונים יחד, בשיעורים.</p>
+      <div class="check">בדיקת הצלחה: כתבו ל-Claude <span class="say">בדוק fusion status</span> כש-Resolve פתוח עם פרויקט. אם קיבלתם את שם הפרויקט שלכם בתשובה, <span class="ok">החיבור חי ואתם מוכנים</span>.</div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <h2><span class="num">05</span> שתי דרכים לעבוד</h2>
+    <div class="ways">
+      <div class="way">
+        <h3>Claude Desktop <span class="tag">שיחה חופשית</span></h3>
+        <p>העבודה הרגילה: Resolve פתוח ברקע, ואתם משוחחים עם Claude. הוא רואה, בונה, מרנדר ומתקן. מתאים לתכנון, ניסויים ולמידה.</p>
+      </div>
+      <div class="way">
+        <h3>AI Composer <span class="tag">בתוך פיוזן</span></h3>
+        <p>חלון שיחה שיושב בתוך Resolve עצמו (בדף Fusion: <kbd>Workspace &gt; Scripts &gt; fusion_ai_composer</kbd>). אותו Claude, בלי לצאת מהתוכנה. מתאים לעבודה שוטפת על קומפ.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:var(--s8)">פרומפטים לניסיון ראשון</h3>
+    <div class="prompts">
+      <div class="prompt">מה המצב ב-Resolve? דבר אליי בעברית</div>
+      <div class="prompt">בנה כותרת פתיחה: הטקסט "סטודיו אילון" בזהב, על רקע כחול כהה, עם זוהר עדין</div>
+      <div class="prompt">תראה לי תצוגה מקדימה, ואם הטקסט קטן מדי, הגדל אותו</div>
+      <div class="prompt">מעולה. שמור את זה כמאקרו בשם opening_title</div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="wrap">
+    <h2><span class="num">06</span> שלוש תקלות, שלושה פתרונות</h2>
+    <div class="trouble">
+      <details class="tcard">
+        <summary>Claude אומר שאין לו כלי בשם fusion</summary>
+        <div class="body"><p>השרת עוד לא נטען לשיחה. <span class="fix">הפתרון:</span> ודאו ש-Claude Desktop הופעל מחדש באמת (יציאה מהמגש ליד השעון), ופתחו שיחה חדשה. שיחות ישנות לא קולטות שרתים חדשים.</p></div>
+      </details>
+      <details class="tcard">
+        <summary>הכלי עונה: Resolve לא נגיש</summary>
+        <div class="body"><p>השרת רץ אבל לא מוצא את התוכנה. <span class="fix">הפתרון:</span> ודאו ש-Resolve פתוח עם פרויקט, ושבצעד 4 של ההתקנה בחרתם <span class="ltr">External scripting = Local</span>. אחרי שינוי ההגדרה, הפעלה מחדש של Resolve.</p></div>
+      </details>
+      <details class="tcard">
+        <summary>שום דבר לא קורה, בלי שום הודעת שגיאה</summary>
+        <div class="body"><p>הסימפטום המבלבל ביותר, ולכן חשוב להכיר: גרסת Python לא תואמת קורסת <b>בשקט מוחלט</b>, בלי הודעה. <span class="fix">הפתרון:</span> בדקו בטבלה שבסעיף 03. Resolve 21 חייב Python 3.14. גרסאות 18 עד 19 חייבות 3.10 עד 3.12. התקינו את הגרסה הנכונה והריצו שוב את <kbd>install.bat</kbd>.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:var(--s4);padding-inline:0">
+    <span><b>m.eylon studio</b> | קורס AI לווידאו</span>
+    <span class="ltr">fusion-mcp | Hebrew first MCP for DaVinci Resolve</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return}
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}})
+  },{threshold:.12});
+  els.forEach(function(e){io.observe(e)});
+})();
+</script>
+</body>
+</html>
